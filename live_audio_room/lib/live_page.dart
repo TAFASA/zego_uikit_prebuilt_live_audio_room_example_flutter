@@ -22,7 +22,7 @@ class LivePage extends StatefulWidget {
   }) : super(key: key);
 
   @override
-  State<StatefulWidget> createState() => LivePageState();
+   State<StatefulWidget> createState() => LivePageState();
 }
 
 class LivePageState extends State<LivePage> {
@@ -31,7 +31,7 @@ class LivePageState extends State<LivePage> {
     return SafeArea(
       child: ZegoUIKitPrebuiltLiveAudioRoom(
         appID: 2060158281,
-        appSign: "313f144af076daa0817ab67e875075e6dd8830fb40d6a7582c9fc13fd1ec9bf7",
+        appSign: '313f144af076daa0817ab67e875075e6dd8830fb40d6a7582c9fc13fd1ec9bf7',
         userID: localUserID,
         userName: 'user_$localUserID',
         roomID: widget.roomID,
