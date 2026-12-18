@@ -1,8 +1,7 @@
-name: Build Flutter APK
+name: Build Clean APK
 on:
   push:
     branches: [ main, master ]
-  workflow_dispatch:
 
 jobs:
   build:
@@ -17,10 +16,74 @@ jobs:
         with:
           channel: 'stable'
       - run: |
-          cd live_audio_room
-          flutter pub get
-          flutter build apk --release --android-skip-build-dependency-validation
+          flutter create --org com.tafasa --platforms android fresh_app
+          cd fresh_app
+          flutter pub add zego_uikit_prebuilt_live_audio_room
+          sed -i 's/minSdk = .*/minSdk = 23/g; s/minSdkVersion .*/minSdkVersion 23/g' android/app/build.gradle*
+          cat << 'DART' > lib/main.dart
+          import 'package:flutter/material.dart';
+          import 'package:zego_uikit_prebuilt_live_audio_room/zego_uikit_prebuilt_live_audio_room.dart';
+          import 'dart:math';
+
+          void main() => runApp(const MaterialApp(debugShowCheckedModeBanner: false, home: HomePage()));
+
+          class HomePage extends StatefulWidget {
+            const HomePage({super.key});
+            @override
+            State<HomePage> createState() => _HomePageState();
+          }
+
+          class _HomePageState extends State<HomePage> {
+            final roomCtrl = TextEditingController(text: '1001');
+            final userID = Random().nextInt(999999).toString();
+            @override
+            Widget build(BuildContext context) {
+              return Scaffold(
+                appBar: AppBar(title: const Text('Audio Party Room')),
+                body: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      TextField(controller: roomCtrl, decoration: const InputDecoration(labelText: 'Room ID')),
+                      const SizedBox(height: 20),
+                      ElevatedButton(
+                        onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => LivePage(roomID: roomCtrl.text, isHost: true, userID: userID))),
+                        child: const Text('Start a Room (Host)'),
+                      ),
+                      const SizedBox(height: 12),
+                      OutlinedButton(
+                        onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => LivePage(roomID: roomCtrl.text, isHost: false, userID: userID))),
+                        child: const Text('Join a Room (Audience)'),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            }
+          }
+
+          class LivePage extends StatelessWidget {
+            final String roomID, userID;
+            final bool isHost;
+            const LivePage({super.key, required this.roomID, required this.isHost, required this.userID});
+            @override
+            Widget build(BuildContext context) {
+              return SafeArea(
+                child: ZegoUIKitPrebuiltLiveAudioRoom(
+                  appID: 2060158281,
+                  appSign: '313f144af076daa0817ab67e875075e6ddd8830fb40d6a7582c9fc13fd1ec9bf7',
+                  userID: userID,
+                  userName: 'User_$userID',
+                  roomID: roomID,
+                  config: isHost ? ZegoUIKitPrebuiltLiveAudioRoomConfig.host() : ZegoUIKitPrebuiltLiveAudioRoomConfig.audience(),
+                ),
+              );
+            }
+          }
+          DART
+          flutter build apk --release
       - uses: actions/upload-artifact@v4
         with:
           name: release-apk
-          path: live_audio_room/build/app/outputs/flutter-apk/app-release.apk
+          path: fresh_app/build/app/outputs/flutter-apk/app-release.apk
