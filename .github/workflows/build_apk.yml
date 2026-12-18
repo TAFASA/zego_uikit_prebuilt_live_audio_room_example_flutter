@@ -14,12 +14,13 @@ jobs:
           java-version: '17'
       - uses: subosito/flutter-action@v2
         with:
+          flutter-version: '3.29.3'
           channel: 'stable'
       - run: |
           flutter create --org com.tafasa --platforms android fresh_app
           cd fresh_app
           flutter pub add zego_uikit_prebuilt_live_audio_room
-          sed -i 's/minSdk = .*/minSdk = 23/g; s/minSdkVersion .*/minSdkVersion 23/g' android/app/build.gradle*
+          sed -i 's/minSdk = .*/minSdk = 23/g; s/minSdkVersion .*/minSdkVersion 23/g; s/compileSdk = .*/compileSdk = 36/g; s/compileSdkVersion .*/compileSdkVersion 36/g' android/app/build.gradle*
           cat << 'DART' > lib/main.dart
           import 'package:flutter/material.dart';
           import 'package:zego_uikit_prebuilt_live_audio_room/zego_uikit_prebuilt_live_audio_room.dart';
